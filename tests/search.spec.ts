@@ -3,8 +3,9 @@ import { test, expect } from '@playwright/test'
 test('search for pliers', async ({ page }) => {
   await page.goto('https://practicesoftwaretesting.com/')
 
-  await page.getByRole('textbox', { name: 'Search' }).fill("pliers")
+  await page.getByRole('textbox', { name: 'Search' }).fill("saw")
+  await page.getByRole('button', { name: 'Search' }).click()
 
-  const firstProduct = page.getByRole('img', { name: 'pliers' }).first();
-  await expect(firstProduct).toBeVisible();
+  await expect(page.locator('[data-test="search_completed"]')).toBeVisible()
+  await expect(page.locator('[data-test="product-name"]').first()).toContainText(/saw/i)
 })
