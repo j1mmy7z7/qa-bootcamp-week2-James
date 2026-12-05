@@ -1,18 +1,19 @@
 import { test, expect } from '@playwright/test';
 import { ShoppingCartActions } from './shopping-Cart-Object';
 
-
-test('add and remove an item to the Cart', async ({ page }) => {
+test('add and remove an item from the cart', async ({ page }) => {
   const shoppingAction = new ShoppingCartActions(page);
-  await shoppingAction.goto()
 
-  await shoppingAction.addProductTocart()
-  await shoppingAction.moveToCartPage()
-  // test to see if the product is on the page
+  await shoppingAction.goto();
+
+  await shoppingAction.addProductToCart();
+  await shoppingAction.moveToCartPage();
+
+  // Verify the product is in the cart
   await expect(shoppingAction.cartRow).toBeVisible();
 
-  await shoppingAction.removeFromCart()
+  await shoppingAction.removeFromCart();
 
-  //test to see if the itme is removed form the page
-   await expect(shoppingAction.cartRow).not.toBeVisible();
-})
+  // Verify the product has been removed
+  await expect(shoppingAction.cartRow).not.toBeVisible();
+});

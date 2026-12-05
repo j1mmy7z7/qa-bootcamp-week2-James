@@ -30,11 +30,10 @@ export class ShoppingCartActions {
   }
 
   async moveToCartPage() {
-    await this.cartPage.click()
+    await this.cartPage.click();
   }
 
   async removeFromCart() {
-    await this.removeItemButton.click()
+    await this.removeItemButton.click();
   }
-
 }

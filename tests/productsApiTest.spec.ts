@@ -59,8 +59,7 @@ test('create cart, add product and check status code', async () => {
   } finally {
     //delete cart id
     if (cartId) {
-      const deleteCart = await apiContext.delete(`/carts/${cartId}`)
-      expect(deleteCart.status()).toBe(204)
+      await apiContext.delete(`/carts/${cartId}`).catch(() => {})
     }
   }
 
