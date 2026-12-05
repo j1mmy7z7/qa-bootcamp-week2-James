@@ -6,7 +6,7 @@ import { pathToFileURL } from 'url'
 
 test('flakiness test', async ({ page }) => {
 
-  const filePath = path.resolve(__dirname, 'drill/index.html')
+  const filePath = path.resolve(__dirname, 'index.html')
   const fileUrl = pathToFileURL(filePath).href
 
   await page.goto(fileUrl)
