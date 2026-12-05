@@ -24,7 +24,7 @@ export class ShoppingCartActions {
     await this.page.goto('/')
   }
 
-  async addProductTocart() {
+  async addProductToCart() {
     await this.productLink.click()
     await this.addToCart.click()
   }

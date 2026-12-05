@@ -158,7 +158,7 @@ npx playwright show-trace test-results/{filename-of-your-run-test}/trace.zip
 ```ts
 const cart = new ShoppingCartActions(page, 'Combination Pliers');
 await cart.goto();
-await cart.addProductTocart();
+await cart.addProductToCart();
 await cart.moveToCartPage();
 await cart.removeFromCart();
 ```
