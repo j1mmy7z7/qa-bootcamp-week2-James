@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
 
 
 export class ShoppingCartActions {
@@ -9,28 +9,24 @@ export class ShoppingCartActions {
   readonly removeItemButton: Locator;
   readonly cartRow: Locator;
 
-  constructor(page: Page) {
+  constructor(page: Page, productName = 'Combination Pliers') {
     this.page = page;
-    this.productLink = page.getByRole('link', { name: 'Samsung galaxy s6' });
-    this.cartPage = page.getByRole('link', { name: 'Cart', exact: true  });
-    this.addToCart = page.getByRole('link', { name: 'Add to cart' });
-    this.removeItemButton = page.getByRole('link', { name: 'Delete' });
-    this.cartRow = page.getByRole('cell', { name: 'Samsung galaxy s6' });
+    this.productLink = page.getByRole('heading', { name: productName });
+    this.cartPage = page.getByRole('link', { name: 'cart', exact: true });
+    this.addToCart = page.getByRole('button', { name: 'Add to cart' });
+    this.cartRow = page.getByRole('row', { name: productName });
+    // Toolshop's remove icon has no accessible name or test id, so scope the
+    // btn-danger anchor to the product row.
+    this.removeItemButton = this.cartRow.locator('a.btn-danger');
   }
 
   async goto() {
-    await this.page.goto('https://www.demoblaze.com/')
+    await this.page.goto('/')
   }
 
   async addProductTocart() {
-    // this waits and handles the dialog for accepting products to cart
-    this.page.once('dialog', async dialog => {
-        expect(dialog.message()).toBe('Product added');
-        await dialog.accept();
-      });
     await this.productLink.click()
     await this.addToCart.click()
-
   }
 
   async moveToCartPage() {
