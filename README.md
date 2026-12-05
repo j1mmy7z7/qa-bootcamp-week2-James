@@ -1,13 +1,21 @@
-# QA Bootcamp Week 2 Starter
+# QA Bootcamp Week 2 – Toolshop Test Automation
 
-This is the starting point for Week 2 of the QA bootcamp. During the week you will use it to practise:
+A hands-on QA bootcamp project that practises TypeScript, Playwright UI testing, Playwright API testing, and the Toolshop demo application.
 
-- TypeScript
-- Playwright (UI testing)
-- Postman (API testing)
-- The Toolshop REST API
+The repo contains UI and API tests against [Practice Software Testing – Toolshop](https://practicesoftwaretesting.com), a page object for the shopping cart flow, a draft Gherkin feature, and some TypeScript exercises.
 
-There are no tests in this repo. You will write them during the week.
+## Project structure
+
+| Path | What it is for |
+|------|----------------|
+| `tests/` | Playwright UI and API specs |
+| `tests/shopping-Cart-Object.ts` | Page object for the Toolshop add/remove cart flow |
+| `features/` | Draft Gherkin `.feature` files (no Cucumber runner yet) |
+| `src/ts-basics/` | Small TypeScript practice files |
+| `src/profile-validator.ts` | TypeScript exercise using optional chaining and nullish coalescing |
+| `scripts/check.ts` | Setup check used by `npm run check` |
+| `test-results/` | Generated when tests run; stores traces and error files |
+| `playwright.config.ts` | Playwright configuration (`baseURL`, browser projects) |
 
 ## Prerequisites
 
@@ -40,13 +48,13 @@ Run these steps in order from a terminal.
    npx playwright install chromium
    ```
 
-4. Copy `.env.example` to `.env`:
+4. Copy `env_example` to `.env`:
 
    ```bash
-   cp .env.example .env
+   cp env_example .env
    ```
 
-   `.env` already contains the Toolshop website URL (`TOOLSHOP_URL`) and the Toolshop API URL (`TOOLSHOP_API_URL`). Only change them if your trainer gives you different URLs.
+   `env_example` already contains the Toolshop website URL (`TOOLSHOP_URL`) and the Toolshop API URL (`TOOLSHOP_API_URL`). Only change them if your trainer gives you different URLs.
 
 5. Check that your setup works:
 
@@ -58,50 +66,112 @@ Run these steps in order from a terminal.
 
 > **Warning:** never commit `.env`. It is where your own settings and, later in the course, your secrets (keys, tokens, passwords) live. It is listed in `.gitignore` so Git ignores it. Do not remove it from there.
 
-## Folders
+## Environment variables
 
-| Folder     | What it is for |
-|------------|----------------|
-| `tests/`   | Your Playwright tests |
-| `scripts/` | Helper scripts. `check.ts` checks your setup and is run by `npm run check`. |
-| `test-results/` | not present but generated when you run tests, it stores your traces and error.md files | 
+| Variable | Default | Used by |
+|----------|---------|---------|
+| `TOOLSHOP_URL` | `https://practicesoftwaretesting.com` | Playwright `baseURL` |
+| `TOOLSHOP_API_URL` | `https://api.practicesoftwaretesting.com` | `npm run check` |
 
 ## Scripts
 
 - `npm run check`: checks your `.env` and that you can reach the Toolshop API.
-- `npm test`: runs the Playwright tests in `tests/`.
+- `npm test`: runs all Playwright tests in `tests/` (passes even when the folder has no runnable specs).
 
+Type-check the project without emitting files:
 
-## Running the Tests
-- To run test that are in the test directory either run
+```bash
+npx tsc --noEmit
+```
+
+## Running the tests
+
+Run all tests in the `tests/` directory:
+
 ```bash
 npx playwright test
 ```
-or you can run 
+
+or:
+
 ```bash
 npm test
 ```
 
-- for testing individual tests that end with .spec.ts files just run 
+Run a single spec file:
+
 ```bash
 npx playwright test {filename}.spec.ts
 ```
 
-- for running test (just one test ) with tracing you can run this command
+Run a single test with tracing:
+
 ```bash
 npx playwright test {filename}.spec.ts --trace on
 ```
-and then to access you trace report of your test just run
+
+Open the trace report for a test:
+
 ```bash
 npx playwright show-trace test-results/{name-of-test}-{browser}/trace.zip
 ```
-here with name of test being the name description when you write you tests i.e
 
-test('search for pliers', async ({ page }) => {}
-and the browser being the browser playwright installed, for our case chromium
-hence you get a command like this
+The `{name-of-test}` comes from the test title and `{browser}` is the Playwright project (Chromium in this repo). For example, a test named `search for pliers` produces:
+
 ```bash
 npx playwright show-trace test-results/search-search-for-pliers-chromium/trace.zip
 ```
 
-Optional Cucumber file left for now
+## Test coverage
+
+### UI tests
+
+| Spec | What it covers |
+|------|----------------|
+| `tests/homePageTitle.spec.ts` | Home page heading is `Practice Software Testing - Toolshop` |
+| `tests/search.spec.ts` | Searching for a product and checking the results |
+| `tests/invalidLogin.spec.ts` | Login with invalid credentials shows an error |
+| `tests/addAndRemoveItemsToCart.spec.ts` | Adds a product with `ShoppingCartActions`, checks it is in the cart, then removes it |
+
+### API tests
+
+| Spec | What it covers |
+|------|----------------|
+| `tests/getProducts.spec.ts` | GET `/products` returns 200 and at least one product |
+| `tests/productsApiTest.spec.ts` | Creates a cart, adds a product, verifies it, deletes the cart; also checks 404s for a non-existent cart |
+
+### Practice / draft files
+
+| File | Notes |
+|------|-------|
+| `tests/drill/flake-test.spec.ts` | Flakiness drill that loads the local `tests/drill/index.html` page |
+| `features/add-to-cart.feature` | Draft Gherkin scenario; no Cucumber runner is configured |
+
+## Page object model
+
+`tests/shopping-Cart-Object.ts` contains `ShoppingCartActions`, a page object for the Toolshop cart flow. It uses Playwright role-based locators where possible and derives the site URL from `TOOLSHOP_URL` via the `baseURL` setting in `playwright.config.ts`.
+
+```ts
+const cart = new ShoppingCartActions(page, 'Combination Pliers');
+await cart.goto();
+await cart.addProductTocart();
+await cart.moveToCartPage();
+await cart.removeFromCart();
+```
+
+The default product is `Combination Pliers`; pass a different product name as the second constructor argument to reuse the object.
+
+## TypeScript exercises
+
+The `src/` folder contains practice files from the bootcamp. Run any of them directly with `tsx`:
+
+```bash
+npx tsx src/ts-basics/functions.ts
+npx tsx src/profile-validator.ts
+```
+
+## Notes
+
+- Tests run against a public demo application, so they need an internet connection.
+- `.env` is local only and ignored by Git.
+- Add new Playwright specs to `tests/`; they are picked up automatically.
