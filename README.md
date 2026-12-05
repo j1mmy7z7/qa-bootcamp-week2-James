@@ -48,10 +48,10 @@ Run these steps in order from a terminal.
    npx playwright install chromium
    ```
 
-4. Copy `.env.example` to `.env`:
+4. Copy `env_example` to `.env`:
 
    ```bash
-   cp .env.example .env
+   cp env_example .env
    ```
 
    `env_example` already contains the Toolshop website URL (`TOOLSHOP_URL`) and the Toolshop API URL (`TOOLSHOP_API_URL`). Only change them if your trainer gives you different URLs.
